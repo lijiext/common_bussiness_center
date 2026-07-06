@@ -1,0 +1,55 @@
+# 一键启动完整环境：PostgreSQL + Redis + 后端
+# 用法：
+#   docker compose up -d          # 启动
+#   docker compose exec backend python -m scripts.seed   # 初始化种子数据
+# 前端开发仍建议本机 npm run dev:test（vite 代理已指向 localhost:8000）
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: admin_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d admin_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      ENV: prod
+      DEBUG: "false"
+      DATABASE_URL: postgresql+psycopg2://admin:admin123@db:5432/admin_db
+      REDIS_URL: redis://redis:6379/0
+      # 生产必须替换：python -c "import secrets; print(secrets.token_urlsafe(32))"
+      SECRET_KEY: CHANGE-ME-IN-PRODUCTION-32-bytes-random
+      CORS_ORIGINS: '["http://localhost:5173","http://localhost:8001"]'
+    ports:
+      - "8000:8000"
+    volumes:
+      - upload_data:/app/storage/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  upload_data:
