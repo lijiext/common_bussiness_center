@@ -28,7 +28,8 @@ export const constantRoutes = [
         path: ':path(.*)',
         name: 'Redirect',
         component: () => import('@/views/redirect/index.vue'),
-        meta: { hidden: true }
+        // noTag：中转页一闪而过，绝不能进标签栏/keep-alive（见 stores/tagsView.js）
+        meta: { hidden: true, noTag: true }
       }
     ]
   },

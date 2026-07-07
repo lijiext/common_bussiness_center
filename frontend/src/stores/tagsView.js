@@ -14,7 +14,8 @@ export const useTagsViewStore = defineStore('tagsView', {
 
   actions: {
     addView(route) {
-      if (!route.name) return; // 匿名路由不进标签
+      // 匿名路由、显式标记 noTag 的路由（如 /redirect 中转页）不进标签
+      if (!route.name || route.meta?.noTag) return;
       if (!this.visitedViews.some(v => v.path === route.path)) {
         this.visitedViews.push({
           title: route.meta?.title || '未命名',
