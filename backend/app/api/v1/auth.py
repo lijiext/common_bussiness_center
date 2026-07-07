@@ -5,10 +5,12 @@ API 层职责（对应 Java 三层中的 Controller）：
 - 调用 Service，包装统一响应；
 - 不写业务逻辑、不直接操作数据库。
 """
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from app.core.deps import CurrentUser, DbSession
 from app.core.response import ApiResponse, ok
+from app.core.security import decode_token
+from app.models.system import User
 from app.schemas.system import (
     ChangePasswordRequest,
     LoginRequest,
@@ -27,8 +29,14 @@ def login(data: LoginRequest, db: DbSession):
 
 
 @router.post("/refresh", summary="刷新令牌", response_model=ApiResponse[TokenPair])
-def refresh(data: RefreshRequest, db: DbSession):
-    return ok(auth_service.refresh(db, data.refresh_token))
+def refresh(data: RefreshRequest, db: DbSession, request: Request):
+    pair = auth_service.refresh(db, data.refresh_token)
+    # 刷新请求不带 Authorization 头，从新签发的访问令牌回填操作人供审计记录
+    user = db.get(User, decode_token(pair.token))
+    if user:
+        request.state.current_user_id = user.id
+        request.state.current_username = user.username
+    return ok(pair)
 
 
 @router.get("/info", summary="当前用户信息", response_model=ApiResponse[UserProfile])
@@ -37,7 +45,8 @@ def get_info(current_user: CurrentUser):
 
 
 @router.post("/logout", summary="登出", response_model=ApiResponse[None])
-def logout(data: RefreshRequest | None = None):
+def logout(current_user: CurrentUser, data: RefreshRequest | None = None):
+    # 挂认证依赖：登出必然是已登录用户的操作，审计必须记到人
     auth_service.logout(data.refresh_token if data else None)
     return ok()
 

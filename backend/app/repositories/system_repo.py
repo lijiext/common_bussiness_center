@@ -54,7 +54,15 @@ class PermissionRepository(BaseRepository[Permission]):
 class AuditLogRepository(BaseRepository[AuditLog]):
     model = AuditLog
 
-    def search_stmt(self, username: str = "", path: str = "", method: str = "") -> Select:
+    def search_stmt(
+        self,
+        username: str = "",
+        path: str = "",
+        method: str = "",
+        action: str = "",
+        start_time=None,
+        end_time=None,
+    ) -> Select:
         stmt = select(AuditLog).order_by(AuditLog.id.desc())
         if username:
             stmt = stmt.where(AuditLog.username.like(f"%{username}%"))
@@ -62,6 +70,12 @@ class AuditLogRepository(BaseRepository[AuditLog]):
             stmt = stmt.where(AuditLog.path.like(f"%{path}%"))
         if method:
             stmt = stmt.where(AuditLog.method == method.upper())
+        if action:
+            stmt = stmt.where(AuditLog.action.like(f"%{action}%"))
+        if start_time is not None:
+            stmt = stmt.where(AuditLog.created_at >= start_time)
+        if end_time is not None:
+            stmt = stmt.where(AuditLog.created_at <= end_time)
         return stmt
 
 

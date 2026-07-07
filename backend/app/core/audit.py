@@ -43,7 +43,14 @@ class AuditMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
 
         body_summary = ""
-        if request.url.path not in SKIP_BODY_PATHS:
+        login_username = ""  # 登录请求无 Authorization 头，操作人从 body 的 username 兜底
+        if request.url.path in SKIP_BODY_PATHS:
+            body_bytes = await request.body()
+            try:
+                login_username = str(json.loads(body_bytes).get("username", ""))[:50]
+            except (ValueError, UnicodeDecodeError, AttributeError):
+                pass
+        else:
             body_bytes = await request.body()  # starlette 会缓存 body，后续路由仍可读取
             if body_bytes:
                 try:
@@ -59,7 +66,8 @@ class AuditMiddleware(BaseHTTPMiddleware):
             route = request.scope.get("route")
             log = AuditLog(
                 user_id=getattr(request.state, "current_user_id", None),
-                username=getattr(request.state, "current_username", ""),
+                # 操作人优先取认证依赖写入的 state；登录类请求回退到 body 中的 username
+                username=getattr(request.state, "current_username", "") or login_username,
                 action=getattr(route, "summary", "") or getattr(route, "name", "") or "",
                 method=request.method,
                 path=request.url.path,
