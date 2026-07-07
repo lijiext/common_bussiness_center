@@ -29,6 +29,13 @@ class RoleRepository(BaseRepository[Role]):
     def get_by_code(self, db: Session, code: str) -> Role | None:
         return self.get_by(db, code=code)
 
+    def search_stmt(self, keyword: str = "") -> Select:
+        stmt = select(Role).options(selectinload(Role.permissions)).order_by(Role.id.asc())
+        if keyword:
+            like = f"%{keyword}%"
+            stmt = stmt.where(or_(Role.code.like(like), Role.name.like(like)))
+        return stmt
+
     def list_by_ids(self, db: Session, ids: list[int]) -> list[Role]:
         if not ids:
             return []

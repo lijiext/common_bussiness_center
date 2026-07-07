@@ -61,8 +61,12 @@ class UserService:
 
 
 class RoleService:
-    def list_all(self, db: Session) -> list[RoleOut]:
-        return [RoleOut.model_validate(r) for r in role_repo.list_all(db)]
+    def search(self, db: Session, page: PageParams, keyword: str = "") -> PageResult[RoleOut]:
+        total, rows = paginate(db, role_repo.search_stmt(keyword), page)
+        return PageResult(
+            total=total, page=page.page, page_size=page.page_size,
+            items=[RoleOut.model_validate(r) for r in rows],
+        )
 
     def create(self, db: Session, data: RoleCreate) -> RoleOut:
         if role_repo.get_by_code(db, data.code):

@@ -1,7 +1,8 @@
 import request from '@/utils/request';
 
-export function listRoles() {
-  return request.get('/roles');
+/** 角色分页列表 @param {{page,page_size,keyword}} params */
+export function listRoles(params) {
+  return request.get('/roles', { params });
 }
 
 /** 全部权限点（角色分配权限时用） */

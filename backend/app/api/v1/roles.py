@@ -1,7 +1,8 @@
 """角色与权限点管理接口。"""
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, Query
 
 from app.core.deps import DbSession, require_perms
+from app.core.pagination import PageParams, PageResult
 from app.core.response import ApiResponse, ok
 from app.repositories.system_repo import permission_repo
 from app.schemas.system import PermissionOut, RoleCreate, RoleOut, RoleUpdate
@@ -12,11 +13,15 @@ router = APIRouter(prefix="/roles", tags=["角色管理"])
 
 @router.get(
     "", summary="角色列表",
-    response_model=ApiResponse[list[RoleOut]],
+    response_model=ApiResponse[PageResult[RoleOut]],
     dependencies=[require_perms("system:role:list")],
 )
-def list_roles(db: DbSession):
-    return ok(role_service.list_all(db))
+def list_roles(
+    db: DbSession,
+    page: PageParams = Depends(),
+    keyword: str = Query("", description="角色编码/名称模糊搜索"),
+):
+    return ok(role_service.search(db, page, keyword))
 
 
 @router.get(

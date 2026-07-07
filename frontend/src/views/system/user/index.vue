@@ -194,8 +194,9 @@ async function submit() {
 
 onMounted(async () => {
   fetchList();
-  const res = await listRoles();
-  roles.value = res.data;
+  // 角色下拉需要全量：企业内角色数量有限，一页 100 足够
+  const res = await listRoles({ page: 1, page_size: 100 });
+  roles.value = res.data.items;
 });
 </script>
 

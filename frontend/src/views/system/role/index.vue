@@ -1,12 +1,21 @@
 <template>
   <div class="page-container">
     <div class="filter-bar">
+      <el-input
+        v-model="query.keyword"
+        placeholder="角色编码 / 名称"
+        clearable
+        style="width: 200px"
+        @keyup.enter="handleSearch"
+        @clear="handleSearch"
+      />
+      <el-button type="primary" :icon="Search" @click="handleSearch">查询</el-button>
       <el-button v-permission="'system:role:create'" type="success" :icon="Plus" @click="openDialog()">
         新建角色
       </el-button>
     </div>
 
-    <el-table v-loading="loading" :data="roles" border stripe style="width: 100%">
+    <el-table v-loading="loading" :data="items" border stripe style="width: 100%">
       <el-table-column prop="id" label="ID" width="64" align="center" />
       <el-table-column prop="code" label="编码" width="110" />
       <el-table-column prop="name" label="名称" width="130" show-overflow-tooltip />
@@ -42,6 +51,13 @@
       </el-table-column>
     </el-table>
 
+    <Pagination
+      v-model:page="query.page"
+      v-model:page-size="query.page_size"
+      :total="total"
+      @change="fetchList"
+    />
+
     <el-dialog v-model="dialogVisible" :title="editingId ? '编辑角色' : '新建角色'" width="600px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
         <el-form-item label="编码" prop="code">
@@ -54,10 +70,18 @@
           <el-input v-model="form.description" />
         </el-form-item>
         <el-form-item label="权限点">
-          <!-- 权限点按模块分组勾选 -->
+          <!-- 按模块分组勾选；大类名本身就是"全选"复选框（部分勾选时显示半选态） -->
           <div v-for="(perms, module) in groupedPermissions" :key="module" class="perm-group">
-            <div class="module-name">{{ module }}</div>
-            <el-checkbox-group v-model="form.permission_ids">
+            <el-checkbox
+              :model-value="moduleChecked(perms)"
+              :indeterminate="moduleIndeterminate(perms)"
+              class="module-check"
+              @change="toggleModule(perms, $event)"
+            >
+              <span class="module-name">{{ module }}</span>
+              <span class="text-secondary">（{{ checkedCount(perms) }}/{{ perms.length }}）</span>
+            </el-checkbox>
+            <el-checkbox-group v-model="form.permission_ids" class="perm-items">
               <el-checkbox v-for="perm in perms" :key="perm.id" :value="perm.id">
                 {{ perm.name }}
               </el-checkbox>
@@ -76,14 +100,17 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { Plus } from '@element-plus/icons-vue';
+import { Search, Plus } from '@element-plus/icons-vue';
 import { listRoles, listPermissions, createRole, updateRole, deleteRole } from '@/api/role';
+import Pagination from '@/components/Pagination.vue';
 
 defineOptions({ name: 'SystemRole' });
 
 const loading = ref(false);
-const roles = ref([]);
+const items = ref([]);
+const total = ref(0);
 const permissions = ref([]);
+const query = reactive({ page: 1, page_size: 20, keyword: '' });
 
 // computed 派生：权限点按 module 字段分组展示
 const groupedPermissions = computed(() => {
@@ -94,21 +121,28 @@ const groupedPermissions = computed(() => {
   return groups;
 });
 
-async function fetchRoles() {
+async function fetchList() {
   loading.value = true;
   try {
-    const res = await listRoles();
-    roles.value = res.data;
+    const params = Object.fromEntries(Object.entries(query).filter(([, v]) => v !== ''));
+    const res = await listRoles(params);
+    items.value = res.data.items;
+    total.value = res.data.total;
   } finally {
     loading.value = false;
   }
+}
+
+function handleSearch() {
+  query.page = 1;
+  fetchList();
 }
 
 async function handleDelete(row) {
   await ElMessageBox.confirm(`确认删除角色「${row.name}」？`, '提示', { type: 'warning' });
   await deleteRole(row.id); // 角色下有用户时后端会拒绝并提示
   ElMessage.success('删除成功');
-  fetchRoles();
+  fetchList();
 }
 
 // ---- 新建/编辑 ----
@@ -136,6 +170,26 @@ function openDialog(row) {
   dialogVisible.value = true;
 }
 
+// ---- 大类快捷全选：勾选状态由"该组已选数量"派生，切换时批量增删该组 id ----
+function checkedCount(perms) {
+  return perms.filter(p => form.permission_ids.includes(p.id)).length;
+}
+
+function moduleChecked(perms) {
+  return checkedCount(perms) === perms.length;
+}
+
+function moduleIndeterminate(perms) {
+  const n = checkedCount(perms);
+  return n > 0 && n < perms.length;
+}
+
+function toggleModule(perms, checked) {
+  const ids = perms.map(p => p.id);
+  const others = form.permission_ids.filter(id => !ids.includes(id));
+  form.permission_ids = checked ? [...others, ...ids] : others;
+}
+
 async function submit() {
   await formRef.value.validate();
   saving.value = true;
@@ -148,14 +202,14 @@ async function submit() {
     }
     ElMessage.success('保存成功');
     dialogVisible.value = false;
-    fetchRoles();
+    fetchList();
   } finally {
     saving.value = false;
   }
 }
 
 onMounted(async () => {
-  fetchRoles();
+  fetchList();
   const res = await listPermissions();
   permissions.value = res.data;
 });
@@ -168,11 +222,22 @@ onMounted(async () => {
 
 .perm-group {
   width: 100%;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 4px;
+}
+
+.module-check {
+  display: flex;
+  align-items: center;
 }
 
 .module-name {
   font-weight: 600;
-  margin-bottom: 2px;
+}
+
+.perm-items {
+  padding-left: 22px;
 }
 </style>
