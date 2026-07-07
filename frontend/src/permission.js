@@ -59,8 +59,10 @@ router.beforeEach(async (to, from, next) => {
     const { roles } = await userStore.getInfo();
     const accessRoutes = usePermissionStore().generateRoutes(roles);
     accessRoutes.forEach(route => router.addRoute(route));
-    // replace: true —— 重走一遍导航但不留历史记录
-    next({ ...to, replace: true });
+    // 必须按 path 重新导航，不能 next({...to})：此时 to 匹配的是兜底 404 路由，
+    // 展开会携带其 name，vue-router 按 name 优先解析导致又落回 404。
+    // 按 path 重新解析后，刚挂载的真实路由（评分更高）才能接管。
+    next({ path: to.path, query: to.query, hash: to.hash, replace: true });
   } catch (error) {
     // getInfo 失败（token 失效且刷新也失败等）：清理状态回登录页
     userStore.resetState();

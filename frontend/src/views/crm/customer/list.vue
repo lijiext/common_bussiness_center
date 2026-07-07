@@ -96,39 +96,8 @@
       @change="fetchList"
     />
 
-    <!-- 新建客户（客户 + 主联系人一次创建，后端单事务落库） -->
-    <el-dialog v-model="createVisible" title="新建客户" width="560px" @open="resetCreateForm">
-      <el-form ref="createFormRef" :model="createForm" :rules="createRules" label-width="90px">
-        <el-form-item label="客户名称" prop="name">
-          <el-input v-model="createForm.name" placeholder="公司全称" />
-        </el-form-item>
-        <el-form-item label="行业">
-          <el-input v-model="createForm.industry" />
-        </el-form-item>
-        <el-form-item label="等级">
-          <el-radio-group v-model="createForm.level">
-            <el-radio-button v-for="(v, k) in LEVEL_MAP" :key="k" :value="k">{{ k }}</el-radio-button>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="来源">
-          <el-input v-model="createForm.source" placeholder="如：展会 / 官网表单" />
-        </el-form-item>
-        <el-divider content-position="left">主联系人（选填）</el-divider>
-        <el-form-item label="姓名">
-          <el-input v-model="createForm.contact.name" />
-        </el-form-item>
-        <el-form-item label="职位">
-          <el-input v-model="createForm.contact.title" />
-        </el-form-item>
-        <el-form-item label="电话">
-          <el-input v-model="createForm.contact.phone" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="createVisible = false">取消</el-button>
-        <el-button type="primary" :loading="creating" @click="submitCreate">创建</el-button>
-      </template>
-    </el-dialog>
+    <!-- 新建客户（共用表单组件，含备注/地址/年营收 + 主联系人，后端单事务落库） -->
+    <CustomerFormDialog v-model="createVisible" @saved="handleSearch" />
 
     <!-- Excel 批量导入 -->
     <el-dialog v-model="importVisible" title="Excel 批量导入客户" width="520px">
@@ -162,6 +131,7 @@ import { formatDateTime } from '@/utils/format';
 import { debounce } from '@/utils/debounce';
 import { exportToExcel, parseExcel } from '@/utils/excel';
 import Pagination from '@/components/Pagination.vue';
+import CustomerFormDialog from './components/CustomerFormDialog.vue';
 import { STATUS_MAP, LEVEL_MAP } from './constants';
 
 defineOptions({ name: 'CrmCustomerList' });
@@ -314,44 +284,8 @@ async function handleImportFile(event) {
   }
 }
 
-// ---- 新建 ----
+// ---- 新建（表单在共用组件 CustomerFormDialog） ----
 const createVisible = ref(false);
-const creating = ref(false);
-const createFormRef = ref();
-const createForm = reactive({});
-const createRules = {
-  name: [{ required: true, message: '请输入客户名称', trigger: 'blur' }]
-};
-
-function resetCreateForm() {
-  Object.assign(createForm, {
-    name: '',
-    industry: '',
-    level: 'C',
-    source: '',
-    contact: { name: '', title: '', phone: '' }
-  });
-}
-resetCreateForm();
-
-async function submitCreate() {
-  await createFormRef.value.validate();
-  creating.value = true;
-  try {
-    await createCustomer({
-      name: createForm.name,
-      industry: createForm.industry,
-      level: createForm.level,
-      source: createForm.source,
-      contacts: createForm.contact.name ? [{ ...createForm.contact, is_primary: true }] : []
-    });
-    ElMessage.success('创建成功');
-    createVisible.value = false;
-    handleSearch();
-  } finally {
-    creating.value = false;
-  }
-}
 
 onMounted(fetchList);
 </script>

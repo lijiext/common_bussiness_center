@@ -45,6 +45,16 @@ export const constantRoutes = [
     meta: { hidden: true, title: '404' }
   },
   {
+    // 兜底放 constantRoutes 且直接渲染组件（不能用 redirect！）：
+    // 1. 消除动态路由挂载前首次解析的 "No match found" 警告；
+    // 2. redirect 会在守卫执行前改写目标丢失原路径，导致 F5 刷新深层路由
+    //    在 getInfo 后无法回到原页面。真实路由挂载后因路径评分更高会优先匹配。
+    path: '/:pathMatch(.*)*',
+    name: 'NotFoundFallback',
+    component: () => import('@/views/error/404.vue'),
+    meta: { hidden: true, title: '404' }
+  },
+  {
     path: '/',
     component: Layout,
     redirect: '/dashboard',
@@ -87,9 +97,7 @@ export const asyncRoutes = [
         meta: { title: '图标库', icon: 'Picture' }
       }
     ]
-  },
-  // 兜底 404 必须在动态路由的最后 addRoute（静态注册会在动态路由挂载前拦截合法路径）
-  { path: '/:pathMatch(.*)*', redirect: '/404', meta: { hidden: true } }
+  }
 ];
 
 const router = createRouter({

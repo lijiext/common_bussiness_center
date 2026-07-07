@@ -10,9 +10,15 @@
               <el-tag :type="LEVEL_MAP[customer.level]?.type" effect="plain" class="mr8">
                 {{ customer.level }} 级
               </el-tag>
-              <el-tag :type="STATUS_MAP[customer.status]?.type">
+              <el-tag :type="STATUS_MAP[customer.status]?.type" class="mr8">
                 {{ STATUS_MAP[customer.status]?.label }}
               </el-tag>
+              <el-button
+                v-permission="'crm:customer:update'"
+                size="small"
+                :icon="EditPen"
+                @click="editVisible = true"
+              >编辑资料</el-button>
             </div>
           </div>
         </template>
@@ -106,6 +112,9 @@
         </el-col>
       </el-row>
 
+      <!-- 编辑客户资料（与列表页新建共用一个表单组件） -->
+      <CustomerFormDialog v-model="editVisible" :customer="customer" @saved="fetchDetail" />
+
       <!-- 新增联系人对话框：ContactForm 抽成子组件演示 defineModel + emit（组件通信示例） -->
       <ContactFormDialog v-model="contactVisible" :customer-id="customerId" @saved="fetchDetail" />
 
@@ -149,6 +158,7 @@ import { getCustomer, updateCustomer, addFollowUp } from '@/api/crm';
 import { formatDateTime } from '@/utils/format';
 import { STATUS_MAP, LEVEL_MAP, FOLLOW_TYPE_MAP } from './constants';
 import ContactFormDialog from './components/ContactFormDialog.vue';
+import CustomerFormDialog from './components/CustomerFormDialog.vue';
 
 // 详情页不缓存（meta.noCache 也可以，这里保持组件名与路由名一致即可被 tagsView 管理）
 defineOptions({ name: 'CrmCustomerDetail' });
@@ -173,6 +183,10 @@ async function changeStatus(status) {
   ElMessage.success('状态已更新');
   fetchDetail();
 }
+
+// ---- 编辑资料 / 联系人（表单在各自子组件，这里只管开关） ----
+const editVisible = ref(false);
+const contactVisible = ref(false);
 
 // ---- 跟进 ----
 const followVisible = ref(false);
