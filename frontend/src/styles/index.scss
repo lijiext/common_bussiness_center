@@ -37,3 +37,8 @@ body,
   color: var(--el-text-color-secondary);
   font-size: 13px;
 }
+
+/* el-descriptions 的标签列不允许被长内容挤到竖排换行 */
+.el-descriptions__label {
+  white-space: nowrap;
+}

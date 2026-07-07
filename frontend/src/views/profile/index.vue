@@ -4,16 +4,27 @@
       <el-col :md="10" :xs="24">
         <el-card shadow="never">
           <template #header>个人信息</template>
-          <el-descriptions :column="1" border>
-            <el-descriptions-item label="昵称">{{ userStore.nickname }}</el-descriptions-item>
-            <el-descriptions-item label="角色">{{ userStore.roles.join('、') }}</el-descriptions-item>
-            <el-descriptions-item label="权限点">
-              <el-tag v-for="perm in userStore.perms" :key="perm" size="small" effect="plain" class="perm-tag">
-                {{ perm }}
+
+          <!-- 头像 + 昵称 + 角色：居中信息头，避免 descriptions 标签列被长内容挤压 -->
+          <div class="profile-head">
+            <el-avatar :size="72" class="profile-avatar">{{ userStore.nickname.slice(0, 1) }}</el-avatar>
+            <div class="profile-name">{{ userStore.nickname }}</div>
+            <div>
+              <el-tag v-for="role in userStore.roles" :key="role" type="primary" effect="plain" class="mr4">
+                {{ role }}
               </el-tag>
-              <span v-if="userStore.roles.includes('admin')" class="text-secondary">admin 拥有全部权限</span>
-            </el-descriptions-item>
-          </el-descriptions>
+            </div>
+          </div>
+
+          <el-divider content-position="left">
+            权限点（{{ userStore.perms.length }}）
+            <span v-if="userStore.roles.includes('admin')" class="text-secondary">· admin 拥有全部权限</span>
+          </el-divider>
+          <div class="perm-list">
+            <el-tag v-for="perm in userStore.perms" :key="perm" size="small" effect="plain" class="perm-tag">
+              {{ perm }}
+            </el-tag>
+          </div>
         </el-card>
 
         <!-- 文件上传下载示例（对接 /files 接口） -->
@@ -139,7 +150,36 @@ async function handleDownload() {
   margin-top: 12px;
 }
 
+.mr4 {
+  margin-right: 4px;
+}
+
+.profile-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0 16px;
+}
+
+.profile-avatar {
+  font-size: 28px;
+  background: var(--el-color-primary);
+  color: #fff;
+}
+
+.profile-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.perm-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .perm-tag {
-  margin: 0 4px 4px 0;
+  margin: 0;
 }
 </style>
