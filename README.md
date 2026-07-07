@@ -4,7 +4,7 @@
 
 | 层 | 技术选型 | 说明 |
 |---|---|---|
-| 前端 | Vue 3 + Element Plus + Vite + Pinia | 基于 [vue3-element-admin](https://github.com/midfar/vue3-element-admin)（[vue-element-admin](https://github.com/panjiachen/vue-element-admin) 的 Vue3 版）改造 |
+| 前端 | Vue 3 (JavaScript) + Element Plus + Vite + Pinia + Vue Router | **从零搭建**，每个文件都有教学级注释；[vue3-element-admin](https://github.com/midfar/vue3-element-admin) 保留在 `reference/` 作参考 |
 | 后端 | FastAPI + SQLAlchemy 2.0 + Pydantic v2 | 经典三层架构（api → service → repository） |
 | 数据库 | PostgreSQL / MySQL（开发默认 SQLite） | Alembic 管理迁移 |
 | 缓存 | Redis（开发环境可自动降级为进程内缓存） | 登录保护、令牌黑名单 |
@@ -37,7 +37,7 @@ uvicorn app.main:app --reload   # http://localhost:8000/docs 查看接口文档
 ```bash
 cd frontend
 npm install
-npm run dev:test                # http://localhost:8001（vite 已代理 /api → localhost:8000）
+npm run dev                     # http://localhost:5173（vite 已代理 /api → localhost:8000）
 ```
 
 ### 3. 登录体验
@@ -71,11 +71,16 @@ docker compose exec backend python -m scripts.seed
 │   ├── alembic/             # 数据库迁移
 │   ├── scripts/seed.py      # 种子数据
 │   └── tests/               # pytest 测试（含写法示例）
-├── frontend/                # Vue3 + Element Plus 前端
-│   ├── src/api/             # 接口封装（crm.js 为业务模块示例）
-│   ├── src/views/crm/       # CRM 业务页面示例
+├── frontend/                # 前端（从零搭建，纯 JavaScript）
+│   ├── src/api/             # 接口层：一个后端模块一个文件，页面禁止直接用 axios
+│   ├── src/stores/          # Pinia：user/permission/app/tagsView（教学级注释）
+│   ├── src/router/          # 路由表 + modules/ 模块拆分（动态权限路由）
+│   ├── src/layout/          # 布局：递归 Sidebar / Navbar / TagsView / keep-alive
+│   ├── src/views/           # 页面：login/dashboard/system/crm/profile/error
 │   ├── src/utils/request.js # axios 封装：Bearer、统一响应、401 无感刷新
-│   └── src/router/modules/  # 路由模块（crm.ts 为业务模块示例）
+│   ├── src/permission.js    # 导航守卫（登录校验 + 动态路由挂载）
+│   └── src/directives/      # v-permission 按钮级权限指令
+├── reference/               # vue3-element-admin 参考实现（组件示例的活文档）
 ├── docs/                    # 📖 完整文档（从第一行代码开始的分解步骤）
 └── docker-compose.yml       # PG + Redis + 后端一键启动
 ```
@@ -90,6 +95,7 @@ docker compose exec backend python -m scripts.seed
 | [04-CRM 改造案例](docs/04-CRM改造案例.md) | 以客户管理系统为例，演示如何基于本框架开发一个真实业务模块（含多表联查） |
 | [05-项目开发流程建议](docs/05-项目开发流程建议.md) | 需求分析 → 接口设计 → 数据库设计 → 开发 → 测试上线的阶段化打法 |
 | [06-设计系统与经验沉淀](docs/06-设计系统与经验沉淀.md) | 可复用的设计决策、踩坑记录、如何把经验沉淀为团队资产 |
+| [07-前端从零搭建教程](docs/07-前端从零搭建教程.md) | Vue3+JS+Vite+Pinia+Router 逐步搭建：Pinia 状态管理规范、组件通信全景（props/emit/v-model/store/路由/插槽）、动态路由闭环 |
 
 ## 常用命令
 
@@ -103,7 +109,7 @@ alembic upgrade head                     # 执行迁移
 
 # 前端
 cd frontend
-npm run dev:test                         # 开发（连本地后端）
-npm run build:prod                       # 生产构建
+npm run dev                              # 开发（连本地后端）
+npm run build                            # 生产构建（产物 dist/）
 npm run lint                             # 代码检查
 ```

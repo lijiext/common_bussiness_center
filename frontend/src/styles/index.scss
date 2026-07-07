@@ -1,0 +1,39 @@
+/* 全局样式：只放 reset 与跨页面通用类，页面内样式一律 scoped。 */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+  color: var(--el-text-color-primary);
+}
+
+/* 列表页通用容器（统计卡 / 筛选区 / 表格 / 分页 的标准间距） */
+.page-container {
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .pagination {
+    margin-top: 16px;
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
+/* 辅助文字 */
+.text-secondary {
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+}
