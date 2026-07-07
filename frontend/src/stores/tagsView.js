@@ -34,6 +34,11 @@ export const useTagsViewStore = defineStore('tagsView', {
       this.cachedViews = this.cachedViews.filter(name => name !== view.name);
     },
 
+    /** 仅移出 keep-alive 缓存（"刷新当前页"用：重新进入时组件全新挂载） */
+    delCached(view) {
+      this.cachedViews = this.cachedViews.filter(name => name !== view.name);
+    },
+
     delOtherViews(view) {
       this.visitedViews = this.visitedViews.filter(v => v.affix || v.path === view.path);
       this.cachedViews = this.cachedViews.filter(name => name === view.name);

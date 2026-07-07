@@ -19,6 +19,20 @@ import systemRoutes from './modules/system';
 
 export const constantRoutes = [
   {
+    // 刷新中转：/redirect/crm/customer → 立即 replace 回 /crm/customer（组件重新挂载）
+    path: '/redirect',
+    component: Layout,
+    meta: { hidden: true },
+    children: [
+      {
+        path: ':path(.*)',
+        name: 'Redirect',
+        component: () => import('@/views/redirect/index.vue'),
+        meta: { hidden: true }
+      }
+    ]
+  },
+  {
     path: '/login',
     name: 'Login',
     component: () => import('@/views/login/index.vue'),
