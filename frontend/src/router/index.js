@@ -62,6 +62,18 @@ export const asyncRoutes = [
   // 业务模块与系统模块分文件维护（src/router/modules/），此处聚合
   crmRoutes,
   systemRoutes,
+  {
+    path: '/icons',
+    component: Layout,
+    children: [
+      {
+        path: '',
+        name: 'Icons',
+        component: () => import('@/views/icons/index.vue'),
+        meta: { title: '图标库', icon: 'Picture' }
+      }
+    ]
+  },
   // 兜底 404 必须在动态路由的最后 addRoute（静态注册会在动态路由挂载前拦截合法路径）
   { path: '/:pathMatch(.*)*', redirect: '/404', meta: { hidden: true } }
 ];

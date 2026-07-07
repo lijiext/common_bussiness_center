@@ -33,8 +33,8 @@
       >
         <el-option v-for="u in ownerOptions" :key="u.id" :label="u.nickname || u.username" :value="u.id" />
       </el-select>
-      <el-button type="primary" @click="handleSearch">查询</el-button>
-      <el-button v-permission="'crm:customer:create'" type="success" @click="createVisible = true">
+      <el-button type="primary" :icon="Search" @click="handleSearch">查询</el-button>
+      <el-button v-permission="'crm:customer:create'" type="success" :icon="Plus" @click="createVisible = true">
         新建客户
       </el-button>
 
@@ -44,7 +44,7 @@
       <el-button :loading="exporting" @click="handleExport">
         <SvgIcon name="excel" size="16px" class="mr4" />导出 Excel
       </el-button>
-      <el-button v-permission="'crm:customer:create'" @click="importVisible = true">
+      <el-button v-permission="'crm:customer:create'" :icon="Upload" @click="importVisible = true">
         导入 Excel
       </el-button>
     </div>
@@ -155,6 +155,7 @@
 import { onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import { Search, Plus, Upload } from '@element-plus/icons-vue';
 import { listCustomers, createCustomer, deleteCustomer } from '@/api/crm';
 import { listUsers } from '@/api/user';
 import { formatDateTime } from '@/utils/format';

@@ -12,19 +12,19 @@ export default {
       path: 'user',
       name: 'SystemUser',
       component: () => import('@/views/system/user/index.vue'),
-      meta: { title: '用户管理' }
+      meta: { title: '用户管理', icon: 'User' }
     },
     {
       path: 'role',
       name: 'SystemRole',
       component: () => import('@/views/system/role/index.vue'),
-      meta: { title: '角色管理' }
+      meta: { title: '角色管理', icon: 'Avatar' }
     },
     {
       path: 'audit',
       name: 'SystemAudit',
       component: () => import('@/views/system/audit/index.vue'),
-      meta: { title: '审计日志' }
+      meta: { title: '审计日志', icon: 'Document' }
     }
   ]
 };

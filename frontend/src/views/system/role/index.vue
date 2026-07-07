@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <div class="filter-bar">
-      <el-button v-permission="'system:role:create'" type="success" @click="openDialog()">
+      <el-button v-permission="'system:role:create'" type="success" :icon="Plus" @click="openDialog()">
         新建角色
       </el-button>
     </div>
@@ -76,6 +76,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import { Plus } from '@element-plus/icons-vue';
 import { listRoles, listPermissions, createRole, updateRole, deleteRole } from '@/api/role';
 
 defineOptions({ name: 'SystemRole' });

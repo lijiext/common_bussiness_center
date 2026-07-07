@@ -19,7 +19,9 @@
     </el-row>
 
     <el-card shadow="never" class="mt16">
-      <template #header>销售业绩排行（按负责人统计：JOIN + GROUP BY 示例）</template>
+      <template #header>
+        <SvgIcon name="money" size="16px" class="mr6" />销售业绩排行（按负责人统计：JOIN + GROUP BY 示例）
+      </template>
       <el-table :data="stats?.by_owner || []" stripe>
         <el-table-column type="index" label="#" width="60" align="center" />
         <el-table-column prop="owner_name" label="负责人" />
@@ -81,5 +83,9 @@ onMounted(async () => {
   font-size: 26px;
   font-weight: 600;
   margin-top: 4px;
+}
+
+.mr6 {
+  margin-right: 6px;
 }
 </style>

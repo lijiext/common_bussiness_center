@@ -64,7 +64,11 @@ const leafNode = computed(() => {
   if (visibleChildren.value.length === 1) {
     const child = visibleChildren.value[0];
     if (!child.children?.length) {
-      return { fullPath: joinPath(props.basePath, child.path), meta: child.meta };
+      return {
+        fullPath: joinPath(props.basePath, child.path),
+        // 子节点没配图标时回退父节点图标（拍平渲染不应丢失图标）
+        meta: { ...child.meta, icon: child.meta?.icon || props.item.meta?.icon }
+      };
     }
   }
   return null;

@@ -9,8 +9,8 @@
         @keyup.enter="handleSearch"
         @clear="handleSearch"
       />
-      <el-button type="primary" @click="handleSearch">查询</el-button>
-      <el-button v-permission="'system:user:create'" type="success" @click="openDialog()">
+      <el-button type="primary" :icon="Search" @click="handleSearch">查询</el-button>
+      <el-button v-permission="'system:user:create'" type="success" :icon="Plus" @click="openDialog()">
         新建用户
       </el-button>
     </div>
@@ -96,6 +96,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import { Search, Plus } from '@element-plus/icons-vue';
 import { listUsers, createUser, updateUser, deleteUser } from '@/api/user';
 import { listRoles } from '@/api/role';
 import { formatDateTime } from '@/utils/format';

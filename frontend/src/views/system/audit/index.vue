@@ -20,7 +20,7 @@
       <el-select v-model="query.method" placeholder="方法" clearable style="width: 120px">
         <el-option v-for="m in ['POST', 'PUT', 'PATCH', 'DELETE']" :key="m" :label="m" :value="m" />
       </el-select>
-      <el-button type="primary" @click="handleSearch">查询</el-button>
+      <el-button type="primary" :icon="Search" @click="handleSearch">查询</el-button>
     </div>
 
     <el-table v-loading="loading" :data="items" border stripe style="width: 100%">
@@ -63,6 +63,7 @@
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue';
+import { Search } from '@element-plus/icons-vue';
 import { listAuditLogs } from '@/api/audit';
 import { formatDateTime } from '@/utils/format';
 import Pagination from '@/components/Pagination.vue';

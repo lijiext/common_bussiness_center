@@ -56,6 +56,7 @@
                   v-permission="'crm:customer:update'"
                   type="primary"
                   size="small"
+                  :icon="Plus"
                   @click="contactVisible = true"
                 >新增</el-button>
               </div>
@@ -84,6 +85,7 @@
                   v-permission="'crm:customer:follow'"
                   type="primary"
                   size="small"
+                  :icon="EditPen"
                   @click="followVisible = true"
                 >写跟进</el-button>
               </div>
@@ -142,6 +144,7 @@
 import { onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import { Plus, EditPen } from '@element-plus/icons-vue';
 import { getCustomer, updateCustomer, addFollowUp } from '@/api/crm';
 import { formatDateTime } from '@/utils/format';
 import { STATUS_MAP, LEVEL_MAP, FOLLOW_TYPE_MAP } from './constants';
