@@ -47,7 +47,7 @@
         <template #default="{ row }">{{ row.username || '—' }}</template>
       </el-table-column>
       <el-table-column prop="action" label="操作" min-width="110" show-overflow-tooltip />
-      <el-table-column prop="method" label="方法" width="72" align="center">
+      <el-table-column prop="method" label="方法" width="90" align="center">
         <template #default="{ row }">
           <el-tag :type="methodType(row.method)" effect="plain" size="small">{{ row.method }}</el-tag>
         </template>
