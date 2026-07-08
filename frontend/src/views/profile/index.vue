@@ -20,10 +20,17 @@
             权限点（{{ userStore.perms.length }}）
             <span v-if="userStore.roles.includes('admin')" class="text-secondary">· admin 拥有全部权限</span>
           </el-divider>
-          <div class="perm-list">
-            <el-tag v-for="perm in userStore.perms" :key="perm" size="small" effect="plain" class="perm-tag">
-              {{ perm }}
-            </el-tag>
+          <!-- 按模块分组展示（权限编码为 模块:资源:动作，取第一段分组；组内省略模块前缀） -->
+          <div v-for="group in groupedPerms" :key="group.module" class="perm-group">
+            <div class="perm-group-title">
+              {{ group.label }}
+              <span class="text-secondary">（{{ group.perms.length }}）</span>
+            </div>
+            <div class="perm-list">
+              <el-tag v-for="perm in group.perms" :key="perm" size="small" effect="plain" class="perm-tag">
+                {{ perm.slice(group.module.length + 1) }}
+              </el-tag>
+            </div>
           </div>
         </el-card>
 
@@ -66,7 +73,7 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import { useUserStore } from '@/stores/user';
 import { changePassword } from '@/api/auth';
@@ -76,6 +83,23 @@ import { formatFileSize } from '@/utils/format';
 defineOptions({ name: 'Profile' });
 
 const userStore = useUserStore();
+
+// ---- 权限点按模块分组 ----
+// 模块中文名与后端 scripts/seed.py 的 module 字段对应，新模块未配映射时回退显示编码
+const MODULE_LABELS = { system: '系统管理', crm: '客户管理', common: '通用能力' };
+
+const groupedPerms = computed(() => {
+  const groups = {};
+  for (const perm of userStore.perms) {
+    const module = perm.split(':')[0];
+    (groups[module] ??= []).push(perm);
+  }
+  return Object.entries(groups).map(([module, perms]) => ({
+    module,
+    label: MODULE_LABELS[module] || module,
+    perms
+  }));
+});
 
 // ---- 修改密码 ----
 const pwdFormRef = ref();
@@ -171,6 +195,16 @@ async function handleDownload() {
 .profile-name {
   font-size: 18px;
   font-weight: 600;
+}
+
+.perm-group {
+  margin-bottom: 12px;
+}
+
+.perm-group-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
 }
 
 .perm-list {
